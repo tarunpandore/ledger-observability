@@ -1,0 +1,27 @@
+groups:
+  - name: ledger_alerts
+    rules:
+      - alert: ApiHealthProbeDown
+        expr: probe_success{job="blackbox_health"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend Ledger /health probe failing"
+          description: "Blackbox probe to {{ $labels.instance }} failed (likely 502 Bad Gateway or upstream down)."
+
+      - alert: NginxExporterDown
+        expr: up{job="nginx"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Nginx exporter unreachable"
+
+      - alert: HighHostMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host memory usage above 85%"

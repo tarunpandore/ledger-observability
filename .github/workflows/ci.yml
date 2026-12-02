@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate-configs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint shell scripts
+        run: shellcheck scripts/*.sh
+
+      - name: Generate temporary TLS certs for nginx -t
+        run: bash scripts/gen-certs.sh
+
+      - name: Validate Docker Compose syntax
+        run: docker compose config -q
+
+      - name: Validate Nginx config
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
+            -v "${{ github.workspace }}/nginx/certs:/etc/nginx/certs:ro" \
+            nginx:1.27-alpine nginx -t
+
+      - name: Validate Prometheus config and alert rules
+        run: |
+          docker run --rm --entrypoint /bin/promtool \
+            -v "${{ github.workspace }}/prometheus:/etc/prometheus:ro" \
+            prom/prometheus:v3.1.0 check config /etc/prometheus/prometheus.yml
+          docker run --rm --entrypoint /bin/promtool \
+            -v "${{ github.workspace }}/prometheus:/etc/prometheus:ro" \
+            prom/prometheus:v3.1.0 check rules /etc/prometheus/alert_rules.yml

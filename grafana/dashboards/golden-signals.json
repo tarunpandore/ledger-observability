@@ -1,0 +1,37 @@
+{
+  "title": "Backend Ledger - Golden Signals",
+  "uid": "ledger-golden-signals",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "API /health Probe Up",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "probe_success{job=\"blackbox_health\"}", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "HTTPS Probe Latency (s)",
+      "gridPos": { "h": 6, "w": 18, "x": 6, "y": 0 },
+      "targets": [{ "expr": "probe_duration_seconds{job=\"blackbox_health\"}", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Nginx Request Rate (req/s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "targets": [{ "expr": "rate(nginx_http_requests_total[1m])", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Host CPU Usage (%)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "targets": [{ "expr": "100 - (avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)", "refId": "A" }]
+    }
+  ]
+}
