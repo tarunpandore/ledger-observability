@@ -27,9 +27,11 @@ docker compose up -d
 - **Alertmanager:** `http://localhost:9093`
 - **Grafana (`admin`/`admin`):** `http://localhost:3001` (pre-loaded **Golden Signals** dashboard)
 
-## Failure Drills & Runbooks
-- [`runbooks/502-bad-gateway.md`](runbooks/502-bad-gateway.md) — Diagnosing `502 Bad Gateway` when `api` is down (`ApiHealthProbeDown` alert + Nginx `error.log` `Connection refused`).
+## Failure Drills, Runbooks & Post-Mortems
+- [`runbooks/502-bad-gateway.md`](runbooks/502-bad-gateway.md) — Diagnosing `502 Bad Gateway` when `api` is down (`ApiHealthProbeDown` alert + Nginx `error.log`).
 - [`runbooks/nginx-config-failure.md`](runbooks/nginx-config-failure.md) — Catching broken upstream/TLS directives with `nginx -t` before reload.
+- [`post-mortems/001-502-upstream-outage.md`](post-mortems/001-502-upstream-outage.md) — Recorded `502` outage drill: Alertmanager `ApiHealthProbeDown` fired in ~14s, recovered in ~6s after `docker compose start api`.
+- [`post-mortems/002-rate-limit-and-nginx-config.md`](post-mortems/002-rate-limit-and-nginx-config.md) — Recorded rate-limit drill (25 rapid requests: `13` × `200`, `12` × `429`) and `nginx -t` syntax failure check.
 
 ## CI Validation
 GitHub Actions validates every push with:
